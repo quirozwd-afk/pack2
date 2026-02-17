@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Curso Premium</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { height: 100%; }
+
+body {
+  background: #000000;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  height: 100%;
+  /* QUITAMOS overflow:hidden del body — era el culpable principal en móvil */
+}
+
+/* ═══════════════════════════════════════
+   DESKTOP: dos columnas lado a lado
+═══════════════════════════════════════ */
+.container {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* ── VIDEO IZQUIERDA ── */
+.video-section {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+.video-header {
+  padding: 16px 24px;
+  background: #000;
+  border-bottom: 1px solid #1a1a1a;
+  flex-shrink: 0;
+}
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: color 0.2s;
+  text-decoration: none;
+}
+.back-button:hover { color: #d4af37; opacity: 1; }
+.back-button svg { width: 18px; height: 18px; }
+.video-title-section h1 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.3;
+}
+.video-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 24px;
+  min-height: 0;
+  overflow: hidden;
+}
+.video-wrapper {
+  width: 100%;
+  max-width: 900px;
+  aspect-ratio: 16/9;
+  background: #0a0a0a;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(212,175,55,0.12);
+}
+.video-wrapper iframe {
+  width: 100%; height: 100%;
+  border: none; display: block;
+}
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  height: 100%; width: 100%;
+}
+.placeholder svg { width: 80px; height: 80px; color: #d4af37; opacity: 0.4; }
+.placeholder p { font-size: 1rem; color: #888888; }
+
+/* ── CONTROLES ── */
+.video-controls {
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #000;
+  border-top: 1px solid #1a1a1a;
+  flex-shrink: 0;
+}
+.nav-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 0.87rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  min-width: 120px;
+  white-space: nowrap;
+}
+.nav-button:hover:not(:disabled) {
+  background: #2a2a2a;
+  border-color: #d4af37;
+  transform: translateY(-2px);
+}
+.nav-button:disabled { opacity: 0.25; cursor: not-allowed; }
+.nav-button svg { width: 18px; height: 18px; flex-shrink: 0; }
+.nav-button.next {
+  background: linear-gradient(135deg, #d4af37 0%, #f4d03f 100%);
+  border: none; color: #000; min-width: 130px;
+}
+.nav-button.next:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f4d03f 0%, #d4af37 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(212,175,55,0.4);
+}
+.btn-visto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px; height: 44px;
+  background: #111111;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  color: #666666;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+}
+.btn-visto:hover { border-color: #22c55e; color: #22c55e; background: rgba(34,197,94,0.06); }
+.btn-visto.visto { background: rgba(34,197,94,0.12); border-color: #22c55e; color: #22c55e; }
+.btn-visto.visto:hover { background: rgba(239,68,68,0.08); border-color: #ef4444; color: #ef4444; }
+.btn-visto svg { width: 20px; height: 20px; }
+.controls-right { display: flex; align-items: center; gap: 8px; }
+.progress-info {
+  flex: 1; text-align: center;
+  padding: 0 10px; min-width: 0;
+}
+.progress-bar-container {
+  width: 100%; height: 4px;
+  background: #1a1a1a;
+  border-radius: 3px; overflow: hidden;
+  margin-bottom: 5px;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #d4af37 0%, #f4d03f 100%);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+.progress-text { font-size: 0.78rem; color: #888; font-weight: 500; }
+
+/* ── SIDEBAR DESKTOP ── */
+.sidebar {
+  background: #0a0a0a;
+  border-left: 1px solid #1a1a1a;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100vh;
+}
+.sidebar-header {
+  padding: 16px 16px 14px;
+  border-bottom: 1px solid #1a1a1a;
+  background: #0a0a0a;
+  flex-shrink: 0;
+}
+.sidebar-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.sidebar-header h2 {
+  font-size: 1rem; font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.sidebar-subtitle { font-size: 0.78rem; color: #555555; letter-spacing: 0.3px; margin-bottom: 10px; }
+.sidebar-buttons { display: flex; gap: 6px; align-items: center; }
+.btn-header {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 10px;
+  background: transparent;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  color: #666666;
+  font-size: 0.75rem; font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.btn-header:hover { border-color: #d4af37; color: #d4af37; background: rgba(212,175,55,0.06); }
+.btn-header svg { width: 12px; height: 12px; }
+.btn-header.btn-reset:hover { border-color: #ef4444; color: #ef4444; background: rgba(239,68,68,0.06); }
+.progreso-global { margin-bottom: 0; }
+.progreso-global-texto {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 5px;
+}
+.progreso-label { font-size: 0.75rem; color: #555555; }
+.progreso-porcentaje { font-size: 0.75rem; color: #d4af37; font-weight: 700; }
+.progreso-barra-container { width: 100%; height: 3px; background: #1a1a1a; border-radius: 2px; overflow: hidden; }
+.progreso-barra { height: 100%; background: linear-gradient(90deg, #d4af37, #f4d03f); border-radius: 2px; transition: width 0.5s ease; }
+
+.contenido-menu {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 6px 0; scroll-behavior: smooth; min-height: 0;
+}
+
+/* ── SECCIONES ── */
+.seccion {
+  margin: 3px 8px;
+  border-radius: 10px; overflow: hidden;
+  border: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+.seccion.active { border-color: rgba(212,175,55,0.2); }
+.seccion-header {
+  padding: 11px 14px; cursor: pointer;
+  display: flex; align-items: center;
+  justify-content: space-between; gap: 8px;
+  transition: all 0.2s; user-select: none;
+  background: #111111; border-radius: 10px;
+}
+.seccion-header:hover { background: #161616; }
+.seccion.open .seccion-header { border-radius: 10px 10px 0 0; background: #161616; }
+.seccion-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.seccion-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; height: 24px;
+  background: #1a1a1a; border: 1px solid #2a2a2a;
+  border-radius: 7px; font-size: 0.75rem; font-weight: 700;
+  color: #d4af37; flex-shrink: 0; padding: 0 5px; transition: all 0.2s;
+}
+.seccion.open .seccion-badge,
+.seccion.active .seccion-badge { background: rgba(212,175,55,0.12); border-color: rgba(212,175,55,0.3); }
+.seccion-info { flex: 1; min-width: 0; }
+.seccion-name {
+  font-size: 0.85rem; font-weight: 600; color: #dddddd;
+  line-height: 1.3; display: block;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: color 0.2s;
+}
+.seccion.open .seccion-name,
+.seccion.active .seccion-name { color: #ffffff; }
+.seccion-count { font-size: 0.72rem; color: #444444; margin-top: 1px; display: block; }
+.seccion.open .seccion-count,
+.seccion.active .seccion-count { color: #666666; }
+.seccion-progress { display: flex; align-items: center; gap: 5px; margin-right: 2px; }
+.seccion-progress-mini { width: 24px; height: 3px; background: #1a1a1a; border-radius: 2px; overflow: hidden; }
+.seccion-progress-fill { height: 100%; background: #d4af37; border-radius: 2px; transition: width 0.4s ease; }
+.seccion-progress-text { font-size: 0.68rem; color: #444; white-space: nowrap; }
+.seccion-chevron {
+  width: 14px; height: 14px;
+  transition: transform 0.3s ease, color 0.2s;
+  flex-shrink: 0; color: #333333;
+}
+.seccion.open .seccion-chevron { transform: rotate(180deg); color: #d4af37; }
+.video-list {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.35s ease;
+  background: #111111;
+  border-radius: 0 0 10px 10px;
+  border-top: 1px solid #1a1a1a;
+}
+.seccion.open .video-list { max-height: 2000px; }
+.video-item {
+  padding: 9px 14px; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  transition: all 0.2s;
+}
+.video-item:hover { background: rgba(255,255,255,0.03); }
+.video-item.active { background: rgba(212,175,55,0.06); }
+.video-item:last-child { border-radius: 0 0 10px 10px; }
+.check-visto {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid #2a2a2a;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.25s ease;
+}
+.check-visto.visto { border-color: #22c55e; background: #22c55e; }
+.check-visto svg { width: 9px; height: 9px; color: #000; opacity: 0; transition: opacity 0.2s; }
+.check-visto.visto svg { opacity: 1; }
+.video-content { flex: 1; display: flex; align-items: center; gap: 7px; min-width: 0; }
+.video-number { font-size: 0.72rem; color: #333333; min-width: 16px; font-weight: 600; flex-shrink: 0; }
+.video-item.active .video-number { color: #d4af37; }
+.video-name {
+  font-size: 0.82rem; flex: 1; line-height: 1.4;
+  color: #888888; word-wrap: break-word; overflow-wrap: break-word;
+  transition: all 0.2s;
+}
+.video-item:hover .video-name { color: #aaaaaa; }
+.video-item.active .video-name { color: #d4af37; font-weight: 500; }
+.video-item.visto .video-name { color: #555555; text-decoration: line-through; text-decoration-color: #3a3a3a; }
+.video-item.visto.active .video-name { color: #d4af37; text-decoration: none; }
+
+.contenido-menu::-webkit-scrollbar { width: 4px; }
+.contenido-menu::-webkit-scrollbar-track { background: transparent; }
+.contenido-menu::-webkit-scrollbar-thumb { background: #1e1e1e; border-radius: 3px; }
+.contenido-menu::-webkit-scrollbar-thumb:hover { background: #2a2a2a; }
+.contenido-menu::-webkit-scrollbar-thumb:active { background: #d4af37; }
+
+/* ═══════════════════════════════════════════════════════
+   MÓVIL — rediseño completo para pantallas < 768px
+   Estrategia: flujo vertical natural, sin alturas fijas
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Contenedor vertical, scroll libre */
+  .container {
+    display: flex;
+    flex-direction: column;
+    height: auto;           /* ← quitamos altura fija */
+    min-height: 100dvh;     /* ocupa al menos toda la pantalla */
+    overflow: visible;      /* ← quitamos overflow hidden */
+  }
+
+  /* ── SECCIÓN VIDEO ── */
+  .video-section {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+    position: sticky;       /* header y video se quedan arriba al hacer scroll */
+    top: 0;
+    z-index: 10;
+    background: #000;
+  }
+
+  /* Header compacto */
+  .video-header {
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .back-button { margin-bottom: 0; flex-shrink: 0; }
+  .back-button span { display: none; } /* ocultar texto "Volver" */
+  .video-title-section { flex: 1; min-width: 0; }
+  .video-title-section h1 {
+    font-size: 0.88rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Video 16:9 que ocupa todo el ancho */
+  .video-container {
+    padding: 0;
+    display: block;
+  }
+  .video-wrapper {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 0;
+    aspect-ratio: 16/9;
+    box-shadow: none;
+  }
+
+  /* Controles compactos en una fila */
+  .video-controls {
+    padding: 8px 10px;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .nav-button {
+    padding: 9px 10px;
+    min-width: 0;
+    font-size: 0.78rem;
+    border-radius: 8px;
+    gap: 4px;
+  }
+  .nav-button svg { width: 15px; height: 15px; }
+  .nav-button.prev .btn-text { display: none; } /* solo ícono en Anterior */
+  .nav-button.next {
+    padding: 9px 12px;
+    min-width: 0;
+  }
+  .nav-button.next .btn-text-next { display: none; } /* solo ícono en Siguiente */
+  .btn-visto { width: 36px; height: 36px; border-radius: 8px; }
+  .btn-visto svg { width: 16px; height: 16px; }
+  .progress-info { flex: 1; padding: 0 4px; }
+  .progress-bar-container { margin-bottom: 3px; }
+  .progress-text { font-size: 0.68rem; }
+  .controls-right { gap: 5px; }
+
+  /* ── SIDEBAR: debajo del video, scroll propio ── */
+  .sidebar {
+    border-left: none;
+    border-top: 1px solid #1a1a1a;
+    height: auto;           /* ← sin altura fija */
+    max-height: none;
+    overflow: visible;
+    flex-shrink: 0;
+  }
+
+  /* El menú de contenido tiene su propio scroll */
+  .contenido-menu {
+    max-height: 60vh;       /* evita que sea infinito en móvil */
+    overflow-y: auto;
+  }
+
+  .sidebar-header { padding: 10px 12px 8px; }
+  .sidebar-header-top { margin-bottom: 6px; }
+  .sidebar-header h2 { font-size: 0.85rem; }
+  .sidebar-subtitle { font-size: 0.72rem; margin-bottom: 6px; }
+  .btn-header { padding: 5px 8px; font-size: 0.7rem; }
+  .progreso-label, .progreso-porcentaje { font-size: 0.7rem; }
+
+  /* Secciones un poco más compactas */
+  .seccion { margin: 2px 6px; }
+  .seccion-header { padding: 9px 10px; }
+  .seccion-name { font-size: 0.8rem; }
+  .video-item { padding: 8px 10px; gap: 7px; }
+  .video-name { font-size: 0.79rem; }
+}
+
+/* Pantallas muy pequeñas (≤ 380px) */
+@media (max-width: 380px) {
+  .video-title-section h1 { font-size: 0.78rem; }
+  .nav-button { padding: 8px 8px; }
+  .sidebar-header h2 { font-size: 0.78rem; }
+}
+
+/* ── DESKTOP GRANDE ── */
+@media (min-width: 1600px) {
+  .container { grid-template-columns: 1fr 480px; }
+  .video-wrapper { max-width: 1000px; }
+}
+@media (min-width: 969px) and (max-width: 1400px) {
+  .video-wrapper { max-width: 750px; }
+  .video-title-section h1 { font-size: 1.2rem; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <!-- VIDEO IZQUIERDA / ARRIBA EN MÓVIL -->
+  <div class="video-section">
+    <div class="video-header">
+      <a class="back-button" onclick="window.history.back()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        <span>Volver</span>
+      </a>
+      <div class="video-title-section">
+        <h1 id="videoTitle">Bienvenido al curso</h1>
+      </div>
+    </div>
+
+    <div class="video-container">
+      <div class="video-wrapper" id="videoWrapper">
+        <div class="placeholder">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <p>Selecciona un video para comenzar</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="video-controls">
+      <button class="nav-button prev" id="prevBtn" onclick="prevVideo()" disabled>
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        <span class="btn-text">Anterior</span>
+      </button>
+
+      <div class="progress-info">
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+        <div class="progress-text" id="progressText">0 / 0</div>
+      </div>
+
+      <div class="controls-right">
+        <button class="btn-visto" id="btnVisto" onclick="toggleVistoActual()" title="Marcar como visto">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+          </svg>
+        </button>
+        <button class="nav-button next" id="nextBtn" onclick="nextVideo()">
+          <span class="btn-text-next">Siguiente</span>
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR / ABAJO EN MÓVIL -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-header-top">
+        <h2>Contenido</h2>
+        <div class="sidebar-buttons">
+          <button class="btn-header" onclick="cerrarTodo()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+            Cerrar todo
+          </button>
+          <button class="btn-header btn-reset" onclick="resetProgreso()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Reset
+          </button>
+        </div>
+      </div>
+      <div class="sidebar-subtitle" id="totalModulos">Cargando...</div>
+      <div class="progreso-global">
+        <div class="progreso-global-texto">
+          <span class="progreso-label" id="progresoLabel">0 vistos</span>
+          <span class="progreso-porcentaje" id="progresoPorcentaje">0%</span>
+        </div>
+        <div class="progreso-barra-container">
+          <div class="progreso-barra" id="progresoBarra" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="contenido-menu" id="menu"></div>
+  </aside>
+
+</div>
+
+<script>
+const videos = [{"nombre":"Módulo 1 Preparación","videos":[{"numero":1,"nombre":"0. Antes de Comenzar","url":"https://drive.google.com/file/d/1lf03EP3zZUYuHbLBHyAxHa9DiXw7-9ao/preview"},{"numero":2,"nombre":"1. Introducción Preparación","url":"https://drive.google.com/file/d/1fWciob7U-bMylQMf_zg0bwFJAn0mOE74/preview"},{"numero":3,"nombre":"2. Check List Antes de Iniciar","url":"https://drive.google.com/file/d/1YCK78EatpcEc1AwVzN4RLqtVVjdcvxA7/preview"},{"numero":4,"nombre":"3. Configurando Mi Fanpage","url":"https://drive.google.com/file/d/12DZ8bcPpN2b-7g0cOhktpIKPkiIN5yLB/preview"},{"numero":5,"nombre":"4. Configurando Mi Instagram","url":"https://drive.google.com/file/d/1wMgQ0kpg1sMQHpPicr50s54uCWoUSF9N/preview"},{"numero":6,"nombre":"5. Creando Mi Administrador de Anuncios (business Manager)","url":"https://drive.google.com/file/d/1mZ9biAKs9lEk9I8FT2mDKWTFZLJuLEhw/preview"},{"numero":7,"nombre":"6. Datos de Pago -facturación","url":"https://drive.google.com/file/d/1OJ2MhY3bNEjYrOas9h9yLobPmI6adJNW/preview"},{"numero":8,"nombre":"7. Integración de Mis Activos Digitales.","url":"https://drive.google.com/file/d/1HXtbihirInT7-KeNlsBAAoG8iBsGZv1f/preview"},{"numero":9,"nombre":"8. Verificando Mis Cuenta de Negocios Meta.","url":"https://drive.google.com/file/d/1QlwugVsv0BTAG1lF4h-XECFQLj5QzIN-/preview"},{"numero":10,"nombre":"9. Seguridad de Mi Cuenta Meta.","url":"https://drive.google.com/file/d/1ONo2dyVpUj0L0ABD3pFllVIkBcskCy4a/preview"},{"numero":11,"nombre":"10. Qué Aprendiste en Este Módulo","url":"https://drive.google.com/file/d/1SYGaRtpG-fC95zTI5yvXMYxEaYbRoD3F/preview"}]},{"nombre":"Módulo 2 Conceptos Básicos","videos":[{"numero":1,"nombre":"0. 1.introducción","url":"https://drive.google.com/file/d/1ih6Xav0HlPJgVZxvY3VT4vKhiLYiiaFx/preview"},{"numero":2,"nombre":"0. Qué Aprenderás en Este Módulo","url":"https://drive.google.com/file/d/1krTyFNz8vyEyDoJAvbijzw5FIM-VLdTM/preview"},{"numero":3,"nombre":"1. Qué Eran las Redes Sociales en 2018","url":"https://drive.google.com/file/d/1FjMoZCUlwN7xnVn6zCwYutW7bVPxDUy0/preview"},{"numero":4,"nombre":"2. Qué Son las Redes Sociales en 2025","url":"https://drive.google.com/file/d/1GriLU7HfvmcTSlbmiyag97ZlSSQrZjk9/preview"},{"numero":5,"nombre":"3. Glosario y Conceptos Fundamentales","url":"https://drive.google.com/file/d/1N7YfHfWq7xZGd6cOt_w3yCJS0-pVqHw7/preview"},{"numero":6,"nombre":"4. Cambios Recientes en Plataformas Principales en Meta 2025.","url":"https://drive.google.com/file/d/1FFUqeT-ExSIOyRpIBlJmpowYng8rt_FP/preview"},{"numero":7,"nombre":"5. Principios Básicos de Publicidad Digital - Parte 1","url":"https://drive.google.com/file/d/1KFNg2XwC0bV9htp1-7vpZA-xpeuo9kMO/preview"},{"numero":8,"nombre":"6. Principios Básicos de Publicidad Digital - Gatillos Mentales - Parte 2","url":"https://drive.google.com/file/d/1-KkxXDbw0hl70eVnXKHjYzRM-9IK55BX/preview"},{"numero":9,"nombre":"7. Botón Promocionar Publicación","url":"https://drive.google.com/file/d/1OdLT5dNdOJnGRDrXW8j-xGhOlyKWh9QZ/preview"},{"numero":10,"nombre":"8. Algoritmo de Meta Ads.","url":"https://drive.google.com/file/d/1yQYw8MsLigXGkpJwd-kY5YpjJQzmzAX0/preview"},{"numero":11,"nombre":"9. el Administrador de Anuncios.","url":"https://drive.google.com/file/d/1gEJWrfkMf-Kg0YSXBixOs-LGsxuAe1q1/preview"},{"numero":12,"nombre":"10. Objetivo 1 Reconocimiento de Marca","url":"https://drive.google.com/file/d/1Z4EfrCTkaLfVoo68VB8PuvGcZ3tB-i-W/preview"},{"numero":13,"nombre":"11. Objetivo 2 Tráfico.","url":"https://drive.google.com/file/d/1Qk6kxVH4b_WtiHZJVieyWdL2xDMzKiOF/preview"},{"numero":14,"nombre":"12. Objetivo 3 Interacción Mensajes.","url":"https://drive.google.com/file/d/1b1PVuZcpwQ9dxlHT2zlSGFS_mpS39nkN/preview"},{"numero":15,"nombre":"13. Objetivo 4 Clientes Potenciales.","url":"https://drive.google.com/file/d/1Tl8HBOE5quAyXMinuWYfO9sFDE-65OKj/preview"},{"numero":16,"nombre":"14. Objetivo 5 Apps.","url":"https://drive.google.com/file/d/1MLFkJ25amgNiSAQPoG1MuO237bJV5oGZ/preview"},{"numero":17,"nombre":"15. Objetivo 6 Ventas.","url":"https://drive.google.com/file/d/1gcNWhB7crWpZYvvubdLG2hIY9rQoUwlu/preview"},{"numero":18,"nombre":"16. Qué Aprendiste en Este Módulo","url":"https://drive.google.com/file/d/1AmGK0e68voMWmA7iO2Js4a-5Y2q-oGZE/preview"}]},{"nombre":"Módulo 3 ¿Estratega o Creador de Anuncios?","videos":[{"numero":1,"nombre":"0. Qué Vas a Aprender","url":"https://drive.google.com/file/d/1UrlrzOC4ch-49l9uHRmtzknnnnOQQlPS/preview"},{"numero":2,"nombre":"1. Estratega Digital o Creador de Anuncios","url":"https://drive.google.com/file/d/1_kN1V325HWnQKnP1urnJiiRuaiKwtsfQ/preview"},{"numero":3,"nombre":"2. Investigación de Mercado-parte 1","url":"https://drive.google.com/file/d/164lYiSYwOVuA-UQrOc1k77NGs3VMzdOk/preview"},{"numero":4,"nombre":"3. Investigación de Mercado-parte 2","url":"https://drive.google.com/file/d/1NMnutor72HaMcvbYc_o6NWYfj3OS5CLs/preview"},{"numero":5,"nombre":"4. Investigación de Mercado con IA","url":"https://drive.google.com/file/d/1CTuNKnGaRc4u11LXbUnG4MMiA4W69n2R/preview"},{"numero":6,"nombre":"5. Qué Aprendiste en Este Módulo","url":"https://drive.google.com/file/d/1tZbgH5bhIz_VFC8pXSJTZeHjhEa5Fp4E/preview"}]},{"nombre":"Módulo 4 Segmentación","videos":[{"numero":1,"nombre":"0. Qué Aprenderás en Este Módulo","url":"https://drive.google.com/file/d/1rO3ORu4S89l8iw0_3Yp9cHhr13_Hq0KX/preview"},{"numero":2,"nombre":"1. Tipos de Segmentación","url":"https://drive.google.com/file/d/1dxSgpgEUM8UQwAewh0U6jXXzo9pwEaGx/preview"},{"numero":3,"nombre":"2. Segmentación en Redes Sociales.","url":"https://drive.google.com/file/d/140VUZY3XzzzJHJ-b13vCyv5GRllILlZ4/preview"},{"numero":4,"nombre":"3. Ubicaciones.","url":"https://drive.google.com/file/d/1XIgfB04M6AeTUwwzc-RP1F9daSZDQynd/preview"},{"numero":5,"nombre":"4. Intereses Ocultos y Público Directo.","url":"https://drive.google.com/file/d/1wsoKI3bgWdhdTFBbEjTZL3N_YQPS2_oO/preview"},{"numero":6,"nombre":"5. Público Indirecto.","url":"https://drive.google.com/file/d/1u9RIe51aQ3WO4dyv25ThN27oaZNHzKM3/preview"},{"numero":7,"nombre":"6. Público Abierto.","url":"https://drive.google.com/file/d/1NaN3hWy9v6xZW1qDDC35pXPHh6K8iVbG/preview"},{"numero":8,"nombre":"7. Públicos Similares.","url":"https://drive.google.com/file/d/1JYE9xppzkhGNEky8lpuV85EF6BW39ECX/preview"},{"numero":9,"nombre":"8. Públicos Personalizados.","url":"https://drive.google.com/file/d/1TTwte0wvWA371MzaICY-437_AyxCOEwO/preview"},{"numero":10,"nombre":"9. la Evolución de la Segmentación con IA.","url":"https://drive.google.com/file/d/1U8yL7Pw8Mgv3pWbekAzHY9ENdhbqgFBW/preview"},{"numero":11,"nombre":"10. Segmentación Ad Vantage +.","url":"https://drive.google.com/file/d/1AqzgatX3hj0HwfN9kJCohKTsM-mpwvpT/preview"},{"numero":12,"nombre":"11. Qué Aprendiste en Este Módulo","url":"https://drive.google.com/file/d/1f5jsmnrztiVP1-5qJIlPjOt1kVrwPMTS/preview"}]},{"nombre":"Módulo 5 Creativos","videos":[{"numero":1,"nombre":"0. Qué Aprenderás en Este Módulo","url":"https://drive.google.com/file/d/1vdYp3SEhb6ErYw1g8Xi0zZurF0XLhxLN/preview"},{"numero":2,"nombre":"1. Creativos de Un Anuncio en Redes Sociales","url":"https://drive.google.com/file/d/1qF31kDxKnx6MGgYV4GMLR9r6J-DeyiLw/preview"},{"numero":3,"nombre":"2. el Modelo del Cerebro Triuno","url":"https://drive.google.com/file/d/1u3U3V0ZRiU7gn3LdKP9OEOhcfG7ZceDZ/preview"},{"numero":4,"nombre":"3. Tipos de Contenido","url":"https://drive.google.com/file/d/1IgxnxozvCu2oXt1pudYTsqm093MklPY3/preview"},{"numero":5,"nombre":"4. Creación de Guiones con IA","url":"https://drive.google.com/file/d/1VpwVfySGgNOLGVfRZkAb3Ev8JTXvbOq1/preview"},{"numero":6,"nombre":"5. Qué Aprendiste en Este Módulo","url":"https://drive.google.com/file/d/1lokQv2KeHQrOH-83QL3Oi_3XEytkUMKb/preview"}]},{"nombre":"Módulo 6 Creativos con IA","videos":[{"numero":1,"nombre":"0. Qué Aprenderás","url":"https://drive.google.com/file/d/1cCUfLx5q62XoVzz1g7B5cYW1_yqcTVi8/preview"},{"numero":2,"nombre":"1. Creativos con IA","url":"https://drive.google.com/file/d/1KSNH5aVVJj_t5sOgX77VpO4xMDK2StMd/preview"},{"numero":3,"nombre":"2. Estructura de Videos","url":"https://drive.google.com/file/d/1NtL-DJDbLcLrhBfNvbzEHfVImIPjiSG0/preview"},{"numero":4,"nombre":"3. Edición con IA Paso a Paso","url":"https://drive.google.com/file/d/1ZrlSCJer87p9waOQAQ4bAMe3ZHwFpSJ0/preview"},{"numero":5,"nombre":"4. Estructura de Diseño","url":"https://drive.google.com/file/d/1KmKuXklBcVm4bHYKofsepY2ZhXC9xKrQ/preview"},{"numero":6,"nombre":"5. Diseño con IA - Parte 1","url":"https://drive.google.com/file/d/1HsjXsS0I8O1mZP4VK5pPFE2NgOKxTv0q/preview"},{"numero":7,"nombre":"5. Diseño con IA - Parte 2","url":"https://drive.google.com/file/d/1BPtmFSG8XD38C3Vn9Ru7AUbYDYf6qdox/preview"},{"numero":8,"nombre":"5. Diseño con IA - Parte 3","url":"https://drive.google.com/file/d/1QBIcBNpG1RpcL6wn6Z10WNUJy3EVLJnB/preview"},{"numero":9,"nombre":"6. Qué Aprendiste","url":"https://drive.google.com/file/d/19alpM3SimSBB5sRA-8sGZv1f/preview"}]},{"nombre":"Módulo 7 Copywriting con IA","videos":[{"numero":1,"nombre":"0. Bienvenida Al Módulo","url":"https://drive.google.com/file/d/19V5sUdVwsv9Ej8LieaoPm5egP9otla1t/preview"},{"numero":2,"nombre":"1. Copywriting Persuasivo con IA","url":"https://drive.google.com/file/d/18NYZnPcY_-sU8wGLHmleUpeamyVDZ-1D/preview"},{"numero":3,"nombre":"2. Técnicas de Copywriting","url":"https://drive.google.com/file/d/12OU1NTL3sHEvrVTM_aLSWZoBC-hlMswX/preview"},{"numero":4,"nombre":"3. Proceso de Creación de Copy con IA","url":"https://drive.google.com/file/d/1TJJN5Vi7Yn6STG1GIdDJxwR8GpHPHKoK/preview"},{"numero":5,"nombre":"4. Qué Aprendiste","url":"https://drive.google.com/file/d/19PTU3HS5T9z6L6M-vViKBjkLMlNW6XaV/preview"}]},{"nombre":"Módulo 8 Pixel & API de Meta","videos":[{"numero":1,"nombre":"1. Qué Aprenderás","url":"https://drive.google.com/file/d/1CH-5YzPtM-sWh4eKiTYmRHKdO99_XCWB/preview"},{"numero":2,"nombre":"2. Aprendiendo el Pixel & API de Meta","url":"https://drive.google.com/file/d/1zjZnviBEgm8gvGfcJ1RJxP7UX63_ddHu/preview"},{"numero":3,"nombre":"3. Qué Aprendimos","url":"https://drive.google.com/file/d/1f7HiG0tkqHCjxRbChn7oOeNoXg8rxtYg/preview"}]},{"nombre":"Módulo 9 FAST 5-95","videos":[{"numero":1,"nombre":"1. Fast M5-95","url":"https://drive.google.com/file/d/1BmYEJ9eM5346ZHQ7yp6MyLOnmJ9OJuCX/preview"},{"numero":2,"nombre":"2. Estrategia FAST M595","url":"https://drive.google.com/file/d/1zt3ZYoDUefL1K86Mg4g_kPCTTjoJm1Gk/preview"},{"numero":3,"nombre":"3. Cómo Utilizar las Plantillas de Canva","url":"https://drive.google.com/file/d/1GxfXhDJB31TPOcV9kY0f1zbosD8bCu7w/preview"},{"numero":4,"nombre":"4. Campañas Advantage","url":"https://drive.google.com/file/d/1VizXcNbRcmmcn2eqEpVuapsYxxk8WUbZ/preview"}]},{"nombre":"Módulo 10 La Receta E.S.F.E.R.A","videos":[{"numero":1,"nombre":"1. Lo Tradicional","url":"https://drive.google.com/file/d/1B2m0KMVagI6BXhXPVHfo_0vMi8B9fnZR/preview"},{"numero":2,"nombre":"2. La Evolución - Parte 1","url":"https://drive.google.com/file/d/1TZ_M03xpHgoCTE-JmojntOzg6hZK7cWH/preview"},{"numero":3,"nombre":"3. La Evolución - Parte 2","url":"https://drive.google.com/file/d/1YU8EpvwAWiLr70gYXcWXz15w_Pz9NGVK/preview"}]},{"nombre":"Módulo 11 FASE 1 ENGANCHAR","videos":[{"numero":1,"nombre":"0. Qué Vamos a Aprender","url":"https://drive.google.com/file/d/1HwJJRMuB1_FsEsbkX02T5L2B8EOUhpb6/preview"},{"numero":2,"nombre":"1. Nomenclatura de Campaña","url":"https://drive.google.com/file/d/15Ic2MPwhZlwNGupMHME98CpO-MY09Mn_/preview"},{"numero":3,"nombre":"2. Reconocimiento de Marca","url":"https://drive.google.com/file/d/1PqkDNPwRyS-jUYBGh7ajXOjEna7v0Vfe/preview"},{"numero":4,"nombre":"3. Tráfico Al Perfil de Instagram","url":"https://drive.google.com/file/d/1iz_vY7gbEyvkTNDk_09YLkX4TcboNirX/preview"}]},{"nombre":"Módulo 12 FASE 2 SOLUCIONAR","videos":[{"numero":1,"nombre":"0. Qué Vamos a Aprender","url":"https://drive.google.com/file/d/1Ho2fCk8P2AT67DFk1FEb9SeWNCiaVmgI/preview"},{"numero":2,"nombre":"1. Qué Es Fase 2","url":"https://drive.google.com/file/d/1XtNznNEj6gd6MQIAiDLpm0JtmdzJ9SvR/preview"},{"numero":3,"nombre":"2. Microexperimentación","url":"https://drive.google.com/file/d/1NFkGRsFz-rspTFVO2PWSzZtN5QZl-Sae/preview"},{"numero":4,"nombre":"3. Campañas de Imagen","url":"https://drive.google.com/file/d/15zTQMueOfufBf-P4B5h8dSaWOi8gUHZn/preview"},{"numero":5,"nombre":"4. Campañas de Video","url":"https://drive.google.com/file/d/1u2Jj_wSl5D-NThecoDzsLCdYVU9Jdi9o/preview"},{"numero":6,"nombre":"5. Campañas Carrusel","url":"https://drive.google.com/file/d/1hnLNXg1OSP554IsWCM-7rMC7IfK8hm4u/preview"},{"numero":7,"nombre":"6. Experiencia Instantánea","url":"https://drive.google.com/file/d/10w5Jp32t_dEUzG1KvvfvgPdwvBn0IlDX/preview"},{"numero":8,"nombre":"7. Anuncios Flexibles","url":"https://drive.google.com/file/d/1xchsOEKUrIwEqSWYkNelLwisTymHGZoS/preview"},{"numero":9,"nombre":"8. Audiencias Similares","url":"https://drive.google.com/file/d/1haGouBoNc2ATrDW0JCrJf_1xhCcPmomg/preview"}]},{"nombre":"Módulo 13 FASE 2 Avanzada","videos":[{"numero":1,"nombre":"1. CPR Irreal","url":"https://drive.google.com/file/d/1JaBhbsCf7cZnPavs-YqdKlQjO_tr51dR/preview"},{"numero":2,"nombre":"2. CPR Real","url":"https://drive.google.com/file/d/1xKz8cnS9fUcZRRp8EetYyE-JmscDqBvS/preview"},{"numero":3,"nombre":"3. CPR Estable","url":"https://drive.google.com/file/d/1pJ4MJsPjk-gnBz2qbTASCvDL1ttdKV8X/preview"},{"numero":4,"nombre":"4. BIG DID","url":"https://drive.google.com/file/d/1hXf-61G99dM9z_yQ4Lf0_88molv9saRe/preview"},{"numero":5,"nombre":"5. Qué Aprendimos en Fase 2","url":"https://drive.google.com/file/d/1XwUIeNhhJKKPGeOhL9sQGfDHgRygDDQB/preview"}]},{"nombre":"Módulo 14 FASE 3 FIDELIZAR","videos":[{"numero":1,"nombre":"1. Qué Aprenderás","url":"https://drive.google.com/file/d/1r_QHada-amocjR6bZGg2xWump8wlWHon/preview"},{"numero":2,"nombre":"2. Remarketing Tibio","url":"https://drive.google.com/file/d/1yQQ0M7RCAdSHflmVb4rpiu56pTYOYe4I/preview"},{"numero":3,"nombre":"3. Remarketing Caliente","url":"https://drive.google.com/file/d/1lHJ9LJZgvb5qe5opcicvOQE_9kPSzd1R/preview"},{"numero":4,"nombre":"4. Remarketing Trifásico","url":"https://drive.google.com/file/d/1uRAsa4vnGEUIIH6ZlOmXquRnmsb29gLR/preview"},{"numero":5,"nombre":"5. Qué Aprendimos","url":"https://drive.google.com/file/d/1i2w8yZvtDlGzyK8fj4Q8OHMf56jHuTki/preview"}]},{"nombre":"Módulo 15 FASE 4 ENVOLVER","videos":[{"numero":1,"nombre":"0. Qué Es Fase 4","url":"https://drive.google.com/file/d/1m7H300vA9WE-ViMQFqNaAwEx0A0jFZI7/preview"},{"numero":2,"nombre":"1. 24 Horas Quiénes Somos","url":"https://drive.google.com/file/d/1RuBGeGvVzCcNt5jJ1r4eMfs_pc3ukC9x/preview"},{"numero":3,"nombre":"2. 7 Días - Mencionar Problemas","url":"https://drive.google.com/file/d/1uRvLykGLQ1Ccp8kHIup6HvdkLHZDyH4x/preview"},{"numero":4,"nombre":"3. 14 Días - Hablar de Soluciones","url":"https://drive.google.com/file/d/1p2Uk8U_nctN2LoS6BU1izFQ4uNps4y-d/preview"},{"numero":5,"nombre":"4. 30-60 Días - Transformación","url":"https://drive.google.com/file/d/1dJJW-KDRipowiL1hJh0HdbX1NHZL3rwY/preview"},{"numero":6,"nombre":"5. Qué Aprendimos","url":"https://drive.google.com/file/d/1kMxD6Y5xL1bIDwDd7_nJ47tWOaJrZGxX/preview"}]},{"nombre":"Módulo 16 FASE 5 REPRODUCIR","videos":[{"numero":1,"nombre":"1. Qué Es Fase 5","url":"https://drive.google.com/file/d/1EHaiigWmkwONF3EWOTSuR7BZZvMTy9xH/preview"},{"numero":2,"nombre":"2. Optimización","url":"https://drive.google.com/file/d/1fXIL59QSzI8ayyLUrnsJcBQtB8byf0rO/preview"},{"numero":3,"nombre":"3. Escalamiento Vertical","url":"https://drive.google.com/file/d/1QYBfV9-yhbceZK0uM4oPP1bGem0ClVqb/preview"},{"numero":4,"nombre":"4. Escalamiento Horizontal","url":"https://drive.google.com/file/d/1f7n8WyilTQ0FRvLa2Py6mNik7fg50xZo/preview"},{"numero":5,"nombre":"5. Escalamiento Surfing","url":"https://drive.google.com/file/d/1TsYFlEedl4TEjmY0Qmp0f64I08cduDcV/preview"},{"numero":6,"nombre":"6. Qué Aprendimos","url":"https://drive.google.com/file/d/1pHiNvsf8mlgN2yB2Q9bWKephePvXCapf/preview"}]},{"nombre":"Módulo 17 FASE 6 AUTOMATIZAR","videos":[{"numero":1,"nombre":"1. Qué Vas Aprender","url":"https://drive.google.com/file/d/1uLUFCU0fxU3NlE7ARDKXpEtfbWLHNhYE/preview"},{"numero":2,"nombre":"2. Campañas Activas","url":"https://drive.google.com/file/d/1SDCaNLFtbytY7_F2-D_yz6BKKwigNMcR/preview"},{"numero":3,"nombre":"3. Fórmulas Personalizadas","url":"https://drive.google.com/file/d/1fT6_8Un6Bi3uB6Q0_zbzEA98txkki_iU/preview"}]},{"nombre":"Módulo 18 CIERRE","videos":[{"numero":1,"nombre":"¡Felicitaciones Por Llegar Hasta Aquí!","url":"https://drive.google.com/file/d/1113mg1H_P4gJ8AyDufkbQ5_NeFJo3nEz/preview"}]},{"nombre":"Módulo 19 TRANSMISIONES EN VIVO","videos":[{"numero":1,"nombre":"1. Sesión P&R Modelo de Negocio","url":"https://drive.google.com/file/d/1pgoSiC48ilW9Dl4jbsALJrWFMKX7UL6OM/preview"},{"numero":2,"nombre":"2. Sesión con Juan Ads 15 de Abril","url":"https://drive.google.com/file/d/1tE319hILJNrAHGI-_-hFfHB4wwTRyjoJ/preview"}]},{"nombre":"Módulo 20 BONOS","videos":[{"numero":1,"nombre":"BONO #2 - LandingPages y Tiendas con IA","url":"https://drive.google.com/file/d/1qcVgdo7EzpRp7yBrrnhbSiByl3OeyUCP/preview"},{"numero":2,"nombre":"BONO #3 - Diseña con IA","url":"https://drive.google.com/file/d/1MKy7AGIENYC_8yI--7Hti86tuOs6xy_r/preview"},{"numero":3,"nombre":"CLASE 1 - Qué Vas a Aprender","url":"https://drive.google.com/file/d/1YW-ZWYjVYfJKWK7Q1b0rXCPLMSxXntmF/preview"},{"numero":4,"nombre":"CLASE 2 - Errores al Emprender","url":"https://drive.google.com/file/d/1FrNB5G0WNey02yF6IsoozNFkNdj8FIx8/preview"},{"numero":5,"nombre":"CLASE 3 - Triángulo del Emprendimiento","url":"https://drive.google.com/file/d/1FxIy7V8BHFb6fsZU8Xc42sAgfP5gsEAG/preview"},{"numero":6,"nombre":"CLASE 4 - Socio Silencioso","url":"https://drive.google.com/file/d/1E2Kxnnxnk8SzGOGtadx1aGReJpQhaRGA/preview"},{"numero":7,"nombre":"CLASE 5 - Modelo de Negocio M2","url":"https://drive.google.com/file/d/13Wk-fuSRI8RAbo9MuhzzlDKwcY51I/preview"},{"numero":8,"nombre":"CLASE 6 - Aspectos del Modelo de Negocio","url":"https://drive.google.com/file/d/1I1gGmyCzTkdAgj4i1RST7mC8axKD_fDG/preview"},{"numero":9,"nombre":"CLASE 7 - Indicadores de Gestión","url":"https://drive.google.com/file/d/1kKtdIxFcmbeZMbQquBmPYvYXcMM4ep1s/preview"},{"numero":10,"nombre":"CLASE 8 - Criterios de Evaluación","url":"https://drive.google.com/file/d/1PmH2nVsnoIsTaBg96t0DfCtVUm4xE4hQ/preview"},{"numero":11,"nombre":"CLASE 9 - Razones Financieras","url":"https://drive.google.com/file/d/1N0fN7jFzndAv6QckmMTmubnKMNG7uZ_4/preview"},{"numero":12,"nombre":"CLASE 10 - Ejemplo Modelo de Negocio","url":"https://drive.google.com/file/d/1ZITKmuSfT3cEJ0RmdM8aWJDKwKap1v-7/preview"},{"numero":13,"nombre":"CLASE 11 - Qué Aprendimos","url":"https://drive.google.com/file/d/1APlxPcDxkJOtERf2lFRF62ChE0R9Bf2B/preview"},{"numero":14,"nombre":"CLASE 12 - Construye tu Modelo de Negocio","url":"https://drive.google.com/file/d/1gGf0St6XlsEKx5aA1XO7GgtvF5T7VvXA/preview"}]}];
+
+let currentVideoIndex = { section: 0, video: 0 };
+let totalVideos = 0;
+const STORAGE_KEY = 'curso_vistos';
+
+videos.forEach(sec => totalVideos += sec.videos.length);
+
+function getVistos() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch(e) { return {}; }
+}
+function setVisto(sIndex, vIndex, estado) {
+  const vistos = getVistos();
+  const key = sIndex + '-' + vIndex;
+  if (estado) vistos[key] = true; else delete vistos[key];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(vistos));
+}
+function esVisto(sIndex, vIndex) { return getVistos()[sIndex + '-' + vIndex] === true; }
+
+function actualizarBtnVisto(sIndex, vIndex) {
+  const btn = document.getElementById('btnVisto');
+  if (btn) btn.classList.toggle('visto', esVisto(sIndex, vIndex));
+}
+function actualizarCheckSidebar(sIndex, vIndex) {
+  const check = document.getElementById(`check-${sIndex}-${vIndex}`);
+  const item  = document.getElementById(`video-${sIndex}-${vIndex}`);
+  const visto = esVisto(sIndex, vIndex);
+  if (check) check.classList.toggle('visto', visto);
+  if (item)  item.classList.toggle('visto', visto);
+}
+function actualizarProgresoSeccion(sIndex) {
+  const total = videos[sIndex].videos.length;
+  let vistos = 0;
+  for (let v = 0; v < total; v++) { if (esVisto(sIndex, v)) vistos++; }
+  const pct = total > 0 ? Math.round((vistos / total) * 100) : 0;
+  const fill  = document.getElementById('fill-' + sIndex);
+  const texto = document.getElementById('count-' + sIndex);
+  const countEl = document.getElementById('seccion-count-' + sIndex);
+  if (fill)    fill.style.width = pct + '%';
+  if (texto)   texto.textContent = vistos + '/' + total;
+  if (countEl) countEl.textContent = total + ' videos' + (vistos > 0 ? ' • ' + vistos + ' vistos' : '');
+}
+function actualizarProgresoGlobal() {
+  const vistos = Object.keys(getVistos()).length;
+  const pct = totalVideos > 0 ? Math.round((vistos / totalVideos) * 100) : 0;
+  const label = document.getElementById('progresoLabel');
+  const porc  = document.getElementById('progresoPorcentaje');
+  const barra = document.getElementById('progresoBarra');
+  if (label) label.textContent = vistos + ' de ' + totalVideos + ' vistos';
+  if (porc)  porc.textContent  = pct + '%';
+  if (barra) barra.style.width = pct + '%';
+}
+function toggleVistoActual() {
+  const { section: sIndex, video: vIndex } = currentVideoIndex;
+  const nuevo = !esVisto(sIndex, vIndex);
+  setVisto(sIndex, vIndex, nuevo);
+  actualizarBtnVisto(sIndex, vIndex);
+  actualizarCheckSidebar(sIndex, vIndex);
+  actualizarProgresoSeccion(sIndex);
+  actualizarProgresoGlobal();
+}
+function resetProgreso() {
+  if (confirm('¿Seguro que quieres reiniciar todo el progreso?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    document.querySelectorAll('.check-visto').forEach(c => c.classList.remove('visto'));
+    document.querySelectorAll('.video-item').forEach(i => i.classList.remove('visto'));
+    videos.forEach((_, sIndex) => actualizarProgresoSeccion(sIndex));
+    actualizarProgresoGlobal();
+    actualizarBtnVisto(currentVideoIndex.section, currentVideoIndex.video);
+  }
+}
+function renderMenu() {
+  const menu = document.getElementById('menu');
+  let html = '';
+  videos.forEach((seccion, sIndex) => {
+    const isFirst = sIndex === 0;
+    const videoCount = seccion.videos.length;
+    html += `
+      <div class="seccion ${isFirst ? 'open active' : ''}" id="seccion-${sIndex}">
+        <div class="seccion-header" onclick="toggleSeccion(${sIndex})">
+          <div class="seccion-left">
+            <span class="seccion-badge">${sIndex + 1}</span>
+            <div class="seccion-info">
+              <span class="seccion-name">${seccion.nombre}</span>
+              <span class="seccion-count" id="seccion-count-${sIndex}">${videoCount} videos</span>
+            </div>
+          </div>
+          <div class="seccion-progress">
+            <div class="seccion-progress-mini">
+              <div class="seccion-progress-fill" id="fill-${sIndex}" style="width:0%"></div>
+            </div>
+            <span class="seccion-progress-text" id="count-${sIndex}">0/${videoCount}</span>
+          </div>
+          <svg class="seccion-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </div>
+        <div class="video-list">`;
+    seccion.videos.forEach((video, vIndex) => {
+      const visto = esVisto(sIndex, vIndex);
+      html += `
+        <div class="video-item ${visto ? 'visto' : ''}" id="video-${sIndex}-${vIndex}" onclick="playVideo(${sIndex}, ${vIndex})">
+          <div class="check-visto ${visto ? 'visto' : ''}" id="check-${sIndex}-${vIndex}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <div class="video-content">
+            <span class="video-number">${vIndex + 1}</span>
+            <span class="video-name">${video.nombre}</span>
+          </div>
+        </div>`;
+    });
+    html += `</div></div>`;
+  });
+  menu.innerHTML = html;
+  document.getElementById('totalModulos').textContent = `${videos.length} módulos • ${totalVideos} videos`;
+  videos.forEach((_, sIndex) => actualizarProgresoSeccion(sIndex));
+  actualizarProgresoGlobal();
+}
+function toggleSeccion(index) {
+  const sec = document.getElementById(`seccion-${index}`);
+  const estaAbierta = sec.classList.contains('open');
+  document.querySelectorAll('.seccion').forEach(s => s.classList.remove('open', 'active'));
+  if (!estaAbierta) {
+    sec.classList.add('open', 'active');
+    sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+function cerrarTodo() {
+  document.querySelectorAll('.seccion').forEach(s => s.classList.remove('open', 'active'));
+}
+function playVideo(sIndex, vIndex) {
+  currentVideoIndex = { section: sIndex, video: vIndex };
+  const video = videos[sIndex].videos[vIndex];
+  document.querySelectorAll('.video-item').forEach(el => el.classList.remove('active'));
+  const videoElement = document.getElementById(`video-${sIndex}-${vIndex}`);
+  videoElement.classList.add('active');
+
+  // En móvil: scroll suave hacia arriba para ver el video
+  if (window.innerWidth <= 768) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    videoElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  document.getElementById('videoTitle').textContent = video.nombre;
+  document.getElementById('videoWrapper').innerHTML =
+    `<iframe src="${video.url}" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+  document.querySelectorAll('.seccion').forEach(s => s.classList.remove('open', 'active'));
+  document.getElementById(`seccion-${sIndex}`).classList.add('open', 'active');
+  actualizarBtnVisto(sIndex, vIndex);
+  updateNavigation();
+  updateProgress();
+}
+function nextVideo() {
+  const sec = videos[currentVideoIndex.section];
+  if (currentVideoIndex.video < sec.videos.length - 1) playVideo(currentVideoIndex.section, currentVideoIndex.video + 1);
+  else if (currentVideoIndex.section < videos.length - 1) playVideo(currentVideoIndex.section + 1, 0);
+}
+function prevVideo() {
+  if (currentVideoIndex.video > 0) playVideo(currentVideoIndex.section, currentVideoIndex.video - 1);
+  else if (currentVideoIndex.section > 0) {
+    const prevSec = videos[currentVideoIndex.section - 1];
+    playVideo(currentVideoIndex.section - 1, prevSec.videos.length - 1);
+  }
+}
+function updateNavigation() {
+  document.getElementById('prevBtn').disabled = currentVideoIndex.section === 0 && currentVideoIndex.video === 0;
+  const isLastSec = currentVideoIndex.section === videos.length - 1;
+  const isLastVid = currentVideoIndex.video === videos[currentVideoIndex.section].videos.length - 1;
+  document.getElementById('nextBtn').disabled = isLastSec && isLastVid;
+}
+function updateProgress() {
+  let completados = 0;
+  for (let i = 0; i < currentVideoIndex.section; i++) completados += videos[i].videos.length;
+  completados += currentVideoIndex.video + 1;
+  const pct = (completados / totalVideos) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = completados + ' / ' + totalVideos;
+}
+
+renderMenu();
+updateProgress();
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' && !document.getElementById('nextBtn').disabled) nextVideo();
+  else if (e.key === 'ArrowLeft' && !document.getElementById('prevBtn').disabled) prevVideo();
+});
+</script>
+</body>
+</html>
